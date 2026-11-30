@@ -2120,3 +2120,17 @@
   - 모든 workflow `permissions: contents: read`, 클라이언트도 GitHub Actions dependabot(D-134와 같은 월간 묶음)
 - 근거: 사용자 결정. PR 하나가 main 커밋 하나라 결정 번호가 붙은 제목만으로 이력을 읽을 수 있고 되돌리기도 커밋 하나다. 보호를 걸면 main은 CI가 통과한 커밋만 갖는다.
 - 영향: GitHub 저장소 설정 4곳, 4개 저장소 `.github/workflows/check.yml`·`.github/dependabot.yml`·`CLAUDE.md` Conventions, `../CLAUDE.md`. 이 저장소도 앞으로 브랜치 → PR로 반영한다(`npm run ci:wait`은 PR head 커밋에도 그대로 쓴다).
+
+## D-146: FCM 발송 대상은 등록 토큰 유지, FID 전환은 조건이 차면 다시 정한다
+- 날짜: 2026-11-30
+- 상태: 확정 (사용자 결정)
+- 맥락: firebase-messaging 25.1+(Android)는 `getToken`·`onNewToken`을 deprecated로 두고 FID 등록(`register`·`onRegistered`)을 권한다. firebase-admin(Node 14.1+)도 HTTP v1 `token`을 deprecated로 두고 `fid`를 권한다. 형제 Android 앱이 옮길지 이 저장소에서 정해 달라고 넘겼다(AOS-023). 2026-11-30 기준 사실은 다음과 같다.
+  - RN 앱은 `expo-notifications`의 `getDevicePushTokenAsync`로 토큰을 받는다(D-037). 최신 `expo-notifications` 58.1.10도 Android에서 `firebase-messaging` 25.0.1을 써서 FID API가 없다.
+  - 서버 `firebase-admin` 14.5.1은 `fid`를 지원한다. `fcmSender`는 `token`으로 보낸다.
+  - FCM은 등록 토큰의 종료일을 발표하지 않았다. iOS는 APNs 직접 발송이라 상관없다.
+- 선택지: (a) 토큰 유지 (b) 지금 FID 전환: RN 네이티브 모듈을 직접 만들고 서버·계약·마이그레이션, 형제 3개 앱을 함께 바꾼다 (c) 서버만 토큰·FID를 함께 받게 미리 준비한다
+- 결정: (a). 서버는 `token`으로 보내고, 모든 클라이언트는 FCM 등록 토큰을 `PUT /v1/devices`로 보낸다. 형제 앱은 deprecated 경고만 억제하고 토큰 API를 쓴다. 다음 중 하나가 되면 다시 정한다.
+  - ① `expo-notifications`가 firebase-messaging 25.1.2 이상을 쓰거나 FID 등록 API를 낸다: `npm run deps:watch`가 감시한다
+  - ② FCM이 등록 토큰의 종료일을 발표한다: 자동 감시는 없고 수동으로 확인한다
+- 근거: Expo 경로에 FID API가 없어서, 지금 옮기면 RN만 네이티브 모듈을 직접 유지해야 한다. 종료일이 없고 사용자가 1명이라 지금 옮겨도 얻는 것이 작다. (c)는 쓰는 클라이언트가 없는 코드를 미리 두는 것이다.
+- 후속: 옮길 때는 서버가 한동안 토큰과 FID를 함께 받아야 한다(`device.push_token`에 종류를 구분하는 값 추가, shared 계약 변경). 클라이언트는 하나씩 옮긴다.

@@ -12,6 +12,22 @@ function npmView(spec, field) {
   return out === '' ? undefined : JSON.parse(out);
 }
 
+// 패키지를 내려받아 풀고 그 안의 파일 하나를 읽는다(package/ 아래 상대 경로)
+function readPackedFile(spec, path) {
+  const dir = mkdtempSync(join(tmpdir(), 'deps-watch-'));
+  try {
+    const file = execFileSync('npm', ['pack', spec, '--pack-destination', dir, '--silent'], {
+      cwd: dir,
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'pipe'],
+    }).trim();
+    execFileSync('tar', ['xzf', file], { cwd: dir });
+    return readFileSync(join(dir, 'package', path), 'utf8');
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+
 const majorOf = (version) => Number(/^\D*(\d+)/.exec(version)?.[1]);
 
 // semver 범위가 major M을 받는지 대략 판정한다. `||`로 나눈 각 항목의 하한·상한 major만 본다.
@@ -55,15 +71,11 @@ const WATCHES = [
     decision: 'D-128',
     check() {
       const version = npmView('victory-native', 'version');
-      const dir = mkdtempSync(join(tmpdir(), 'deps-watch-'));
       try {
-        const file = execFileSync(
-          'npm',
-          ['pack', `victory-native@${version}`, '--pack-destination', dir, '--silent'],
-          { cwd: dir, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] },
-        ).trim();
-        execFileSync('tar', ['xzf', file], { cwd: dir });
-        const source = readFileSync(join(dir, 'package/src/cartesian/CartesianChart.tsx'), 'utf8');
+        const source = readPackedFile(
+          `victory-native@${version}`,
+          'src/cartesian/CartesianChart.tsx',
+        );
         return /customGestures\s*\?\?\s*Gesture\.Race\(/.test(source)
           ? {
               status: 'WAIT',
@@ -78,8 +90,32 @@ const WATCHES = [
           status: 'UNKNOWN',
           detail: `${version}: 소스 확인 실패(${error.message.split('\n')[0]})`,
         };
-      } finally {
-        rmSync(dir, { recursive: true, force: true });
+      }
+    },
+  },
+  {
+    id: 'FCM FID 등록(expo-notifications의 firebase-messaging 25.1.2+)',
+    decision: 'D-146',
+    check() {
+      const version = npmView('expo-notifications', 'version');
+      try {
+        const gradle = readPackedFile(`expo-notifications@${version}`, 'android/build.gradle');
+        const found = /firebase-messaging:(\d+)\.(\d+)\.(\d+)/.exec(gradle);
+        if (!found) throw new Error('firebase-messaging 의존 줄이 없음');
+        const [major, minor, patch] = found.slice(1).map(Number);
+        const ready = major * 1e6 + minor * 1e3 + patch >= 25 * 1e6 + 1 * 1e3 + 2;
+        const messaging = `${major}.${minor}.${patch}`;
+        return ready
+          ? {
+              status: 'READY',
+              detail: `${version}: firebase-messaging ${messaging}, FID API를 내는지 확인`,
+            }
+          : { status: 'WAIT', detail: `${version}: firebase-messaging ${messaging}` };
+      } catch (error) {
+        return {
+          status: 'UNKNOWN',
+          detail: `${version}: build.gradle 확인 실패(${error.message.split('\n')[0]})`,
+        };
       }
     },
   },
