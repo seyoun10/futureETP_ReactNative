@@ -945,6 +945,7 @@
   - 중단된 실행: 스케줄러 시작 때 `RUNNING`으로 남은 행을 `FAILED`(`Interrupted by server restart`)로 닫는다. 프로세스가 하나라 이 시점의 `RUNNING`은 모두 이전 프로세스의 것이다(D-034).
   - CLI: `npm run job -w apps/server -- <작업 이름> [기준 시각]`. 기준 시각은 오프셋이 있는 ISO 형식이고 `ctx.now`가 된다(`started_at`은 실제 시각, `scheduled_at`은 비움). 1회만 시도하고 실패하면 종료 코드 1이다. 등록되지 않은 작업은 기록 없이 종료한다.
   - `croner` 10.0.1. 2026-10-27 기준 최신은 11.0.0(2026-10-26 출시, 하루 지난 major)이라 10.x를 쓰고, 안정되면 올린다.
+    - 2026-11-30 보충: 11.0.1로 올렸다(11.0.0 출시 34일, D-130 기준 30일). 쓰는 API(`timezone`·`currentRun()`·`nextRun(s)`)는 그대로다. 바뀐 DST 처리로 간격 트리거(`0,30 * * * *`·`15,45 * * * *` CT)는 서머타임 해제 때 반복되는 01시대(11월 첫 일요일)에 두 번 돈다. 그 시각은 CME 휴장이고, 재실행해도 RETRY·HELD는 이미 상태가 바뀌어 다시 잡히지 않고 첫 발송은 `alert_record` 중복 방지 키가 막아 결과가 같다. 고정 시각 트리거는 01~03시대에 없어 영향이 없다. 전환 주 동작은 `scheduler.test.ts`가 고정한다.
 - 근거
   - 시도마다 행을 두면 `attempt` 컬럼(data-model)과 맞고, 실패 이력·재시도 결과가 덮어쓰이지 않는다. 최종 실패 판단은 "마지막 행이 `attempt = MAX`이고 `FAILED`"로 단순하다.
   - 소스에 그날 데이터가 아직 없는 실패(D-019)는 바로 다시 해도 같은 결과라 정산은 간격을 둔다. 15분 주기 작업은 간격이 길면 다음 주기와 겹친다.
@@ -1945,7 +1946,7 @@
 - 상태: 확정 (사용자 승인)
 - 맥락: 조건이 걸려 미룬 업그레이드(D-054 ESLint 10, D-128 victory-native 제스처, D-051 TypeScript 7, D-060 croner 11, D-053 drizzle 1.0)를 매번 `npm view`·`npm pack`으로 손으로 확인했고, push 뒤 CI 결과도 `gh run list`로 직접 봤다.
 - 결정
-  - `scripts/deps-watch.mjs`(`npm run deps:watch`): 항목마다 조건을 레지스트리로 확인해 READY·WAIT·UNKNOWN을 출력한다. 조건은 ESLint 10 = `eslint-plugin-react`·`eslint-plugin-import` 최신판 peer가 10을 받음, victory-native = 최신판 `CartesianChart.tsx`가 `customGestures ?? Gesture.Race(`로 합치지 않음(peer·Skia 패키지 전환은 READY 뒤 사람이 확인), TypeScript 7 = `expo-template-default@latest`의 typescript가 7.x, croner 11 = 11.x 첫 판 출시 30일 경과(D-060의 "안정되면"을 이 기준으로 정함), drizzle = `drizzle-orm` latest가 1.x. 의존성 설치 없이 npm CLI만 쓴다.
+  - `scripts/deps-watch.mjs`(`npm run deps:watch`): 항목마다 조건을 레지스트리로 확인해 READY·WAIT·UNKNOWN을 출력한다. 조건은 ESLint 10 = `eslint-plugin-react`·`eslint-plugin-import` 최신판 peer가 10을 받음, victory-native = 최신판 `CartesianChart.tsx`가 `customGestures ?? Gesture.Race(`로 합치지 않음(peer·Skia 패키지 전환은 READY 뒤 사람이 확인), TypeScript 7 = `expo-template-default@latest`의 typescript가 7.x, croner 11 = 11.x 첫 판 출시 30일 경과(D-060의 "안정되면"을 이 기준으로 정함), (2026-11-30 충족, 11.0.1로 올리고 항목 삭제) drizzle = `drizzle-orm` latest가 1.x. 의존성 설치 없이 npm CLI만 쓴다.
   - CI `check.yml`에 `deps-watch` job: 주간 schedule·`workflow_dispatch`에서만 `--strict`로 돌아, 충족·확인 불가면 실패해 GitHub 알림이 온다. push·PR은 막지 않는다.
   - `scripts/ci-wait.sh`(`npm run ci:wait`): 커밋(기본 HEAD)의 check 실행을 최대 2분 찾은 뒤 `gh run watch --exit-status`로 기다린다. 실패하면 로그에서 실패 표시 줄(FAIL·●·error TS·[error] 등)만 추린다(로그 끝에 Postgres 서비스 로그가 붙어 끝부분은 쓸모없음). push 뒤 백그라운드로 돌리고, `/release`는 push한 배포 커밋이면 통과를 확인한다.
 - 근거
