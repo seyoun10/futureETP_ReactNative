@@ -9,7 +9,7 @@ paths:
 
 - Expo 개발 빌드 + CNG(네이티브 폴더 미커밋), Expo Router, TanStack Query + Zustand, StyleSheet + 테마 토큰(다크 전용), Victory Native XL + Skia, i18next(ko/en) (D-027~D-033)
 - Test: jest-expo + RNTL 14
-- Build: Android 로컬 빌드(Zulu JDK 17, 에뮬레이터 `Pixel_API_36`), iOS는 Apple 가입 전 시뮬레이터만 (D-039, D-055)
+- Build: Android 로컬 빌드, iOS는 Apple 가입 전 시뮬레이터만 (D-039, D-055). JDK·SDK 버전은 `docs/tech-stack.md`, 전용 기기는 `AGENTS.md` Commands
 
 ## Architecture
 
