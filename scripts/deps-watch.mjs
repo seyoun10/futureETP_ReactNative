@@ -7,9 +7,6 @@ import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-const STABLE_MAJOR_DAYS = 30;
-const DAY_MS = 24 * 60 * 60 * 1000;
-
 function npmView(spec, field) {
   const out = execFileSync('npm', ['view', spec, field, '--json'], { encoding: 'utf8' }).trim();
   return out === '' ? undefined : JSON.parse(out);
@@ -94,21 +91,6 @@ const WATCHES = [
       return majorOf(range) >= 7
         ? { status: 'READY', detail: `Expo 최신 템플릿 typescript ${range}` }
         : { status: 'WAIT', detail: `Expo 최신 템플릿 typescript ${range}` };
-    },
-  },
-  {
-    id: 'croner 11',
-    decision: 'D-060',
-    check() {
-      const time = npmView('croner', 'time');
-      const first = Object.keys(time)
-        .filter((v) => /^11\.\d+\.\d+$/.test(v))
-        .sort((a, b) => Date.parse(time[a]) - Date.parse(time[b]))[0];
-      if (!first) return { status: 'WAIT', detail: '11.x 없음' };
-      const days = Math.floor((Date.now() - Date.parse(time[first])) / DAY_MS);
-      return days >= STABLE_MAJOR_DAYS
-        ? { status: 'READY', detail: `${first} 출시 ${days}일 경과(기준 ${STABLE_MAJOR_DAYS}일)` }
-        : { status: 'WAIT', detail: `${first} 출시 ${days}일 경과(기준 ${STABLE_MAJOR_DAYS}일)` };
     },
   },
   {
