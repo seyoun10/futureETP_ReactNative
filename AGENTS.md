@@ -1,6 +1,6 @@
 # AGENTS.md
 
-This file provides guidance to Codex (claude.ai/code) when working with code in this repository.
+This file provides guidance to AI coding agents (Claude Code, Codex) when working with code in this repository.
 
 ## Project Overview
 
@@ -8,10 +8,10 @@ React Native 기반 Android/iOS 개인용 앱(사용자 본인 1명, 스토어 �
 
 ## 영역별 규칙
 
-앱·서버 전용 규칙은 해당 경로의 파일을 다룰 때 자동으로 로드된다. 파일을 아직 열지 않은 설계 단계에서는 직접 읽는다.
+앱·서버 전용 규칙은 Claude Code에서는 해당 경로의 파일을 다룰 때 자동으로 로드된다. Codex나 파일을 아직 열지 않은 설계 단계에서는 직접 읽는다.
 
-- `.Codex/rules/mobile.md`: `apps/mobile` (스택, 레이어, 상태·i18n·SecureStore, export 규칙, 앱 명령)
-- `.Codex/rules/server.md`: `apps/server`·`packages/shared` (calc 원칙, config, 마이그레이션, ESM·타입 스트리핑, 라우트·배치 규약, 서버 명령)
+- `.claude/rules/mobile.md`: `apps/mobile` (스택, 레이어, 상태·i18n·SecureStore, export 규칙, 앱 명령)
+- `.claude/rules/server.md`: `apps/server`·`packages/shared` (calc 원칙, config, 마이그레이션, ESM·타입 스트리핑, 라우트·배치 규약, 서버 명령)
 
 ## Docs
 
@@ -53,14 +53,17 @@ React Native 기반 Android/iOS 개인용 앱(사용자 본인 1명, 스토어 �
 ## Conventions
 
 - commit message: Conventional Commits ('feat:', 'fix:', 'chore:')
+- PR·머지: main은 보호돼 있어 브랜치 → PR → `check`·`server-image`·`audit` 통과 → squash 머지로만 반영한다. squash 커밋 제목이 PR 제목이므로 PR 제목을 커밋 메시지 규칙대로 쓴다 (D-145)
 - 커밋 전 `npm run check` 통과 (D-038). pre-commit hook은 lint·format만 보므로 대신하지 못한다. 직접 실행하거나 `test-runner`에 맡기고, 통과를 확인한 뒤 커밋한다
 - `fix:` 커밋은 회귀 테스트를 함께 넣는다. 시각 조정만 예외로, 기기 확인으로 대신한다
 - ESLint 9(루트 설정 하나) + Prettier. `*.md`는 Prettier 포맷 제외 (D-038, D-054)
 
-## Codex 설정
+## 에이전트 설정
 
-- Stop hook(`.Codex/hooks/typecheck-changed.sh`)이 응답을 마칠 때 변경된 workspace만 타입 검사하고 실패하면 되돌려 준다(D-057). 중간 확인용 typecheck는 따로 돌리지 않아도 된다
-- PostToolUse hook(`.Codex/hooks/sibling-sync-reminder.sh`)이 `git commit` 직후 그 커밋이 계약·화면 동작·공통 규칙 파일을 바꿨거나 `apps/mobile/src`를 바꾼 `feat`·`fix` 커밋이면 형제 저장소 `TODO.md` 반영을 알린다(D-141)
+Claude Code는 `.claude/`(hooks·agents·skills), Codex는 `.codex/`(hooks·agents)와 `.agents/skills/`에 같은 설정을 둔다. 한쪽을 고치면 다른 쪽도 함께 고친다.
+
+- Stop hook(`hooks/typecheck-changed.sh`)이 응답을 마칠 때 변경된 workspace만 타입 검사하고 실패하면 되돌려 준다(D-057). 중간 확인용 typecheck는 따로 돌리지 않아도 된다
+- PostToolUse hook(`hooks/sibling-sync-reminder.sh`)이 `git commit` 직후 그 커밋이 계약·화면 동작·공통 규칙 파일을 바꿨거나 `apps/mobile/src`를 바꾼 `feat`·`fix` 커밋이면 형제 저장소 `TODO.md` 반영을 알린다(D-141)
 - 프로젝트 agent: 코드 탐색 `code-searcher`, 검사 실행 `test-runner`, calc 검토 `calc-reviewer`, 문서 갱신 초안 `docs-sync`
 - 프로젝트 skill: 배포 절차 `/release`(사용자가 부를 때만), 실기기 화면·성능 확인 `device-check`
 
