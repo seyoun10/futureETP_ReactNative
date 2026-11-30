@@ -1,0 +1,25 @@
+{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "'/Users/seyoon/Documents/_project/futureETP/futureETP_ReactNative/.codex/hooks/sibling-sync-reminder.sh'"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "'/Users/seyoon/Documents/_project/futureETP/futureETP_ReactNative/.codex/hooks/typecheck-changed.sh'"
+          }
+        ]
+      }
+    ]
+  }
+}
