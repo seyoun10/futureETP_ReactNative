@@ -54,6 +54,7 @@ React Native 기반 Android/iOS 개인용 앱(사용자 본인 1명, 스토어 �
 
 - commit message: Conventional Commits ('feat:', 'fix:', 'chore:')
 - PR·머지: main은 보호돼 있어 브랜치 → PR → `check`·`server-image`·`audit` 통과 → squash 머지로만 반영한다. squash 커밋 제목이 PR 제목이므로 PR 제목을 커밋 메시지 규칙대로 쓴다 (D-145)
+- 공유 체크아웃: 여러 세션이 이 폴더를 함께 쓴다. 브랜치를 만들거나 커밋·push하기 전에 `git status -sb`로 현재 브랜치가 내 작업 브랜치인지 확인하고, 새 브랜치는 `origin/main`에서 만든다(`git switch -c <브랜치> origin/main`). 다른 세션의 브랜치는 reset·force-push·삭제하지 않는다. 오래 걸리는 코드 작업은 worktree 세션으로 연다
 - 커밋 전 `npm run check` 통과 (D-038). pre-commit hook은 lint·format만 보므로 대신하지 못한다. 직접 실행하거나 `test-runner`에 맡기고, 통과를 확인한 뒤 커밋한다
 - `fix:` 커밋은 회귀 테스트를 함께 넣는다. 시각 조정만 예외로, 기기 확인으로 대신한다
 - ESLint 9(루트 설정 하나) + Prettier. `*.md`는 Prettier 포맷 제외 (D-038, D-054)
