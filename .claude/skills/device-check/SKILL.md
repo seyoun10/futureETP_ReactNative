@@ -33,4 +33,4 @@ argument-hint: '[screen|perf] [확인할 화면·동작]'
 ## 결과 보고
 
 - 무엇을 확인했고 기대와 맞았는지, 근거 스크린샷 경로(전체 절대 경로)를 함께 보고한다.
-- 시각 조정 `fix:` 커밋은 회귀 테스트 대신 이 확인으로 갈음한다(CLAUDE.md Coding Conventions).
+- 시각 조정 `fix:` 커밋은 회귀 테스트 대신 이 확인으로 갈음한다(AGENTS.md Coding Conventions).

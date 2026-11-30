@@ -92,7 +92,7 @@ export default defineConfig([
     },
   },
 
-  // default export 금지(CLAUDE.md, D-029). route 파일과 도구 설정 파일만 예외다.
+  // default export 금지(AGENTS.md, D-029). route 파일과 도구 설정 파일만 예외다.
   {
     rules: {
       'no-restricted-exports': [
